@@ -1,6 +1,6 @@
 # Settlement Manager
 
-Module id: `settlement-manager` · Version: `0.1.3` (matches module.json) · Stage: `Testing`
+Module id: `settlement-manager` · Version: `0.1.4` (matches module.json) · Stage: `Testing`
 
 ## What it does
 The Settlement module on settlement-core. The GM founds one settlement on a revealed hex; it holds the shared pool
@@ -37,6 +37,8 @@ events, Chronicle ids; GM notes and requests in the `gm` half). Chronicle journa
 ## Relies on
 - **settlement-core** ≥ 0.3.2 (required): reads, writes and hooks listed in the proposal §10a; the API is checked at
   startup and a missing call turns off only the features that need it. No lib module.
+- **settlement-teams** (optional, recommended): `getTeams()` and `getMembers(teamId)`; the hook `settlementTeams.changed`
+  refreshes the windows. A Team's Leader adds half their level to Security while the Team is at the home hex.
 - **PF2e**: `actor.skills[slug].roll({ dc })` and the roll's `degreeOfSuccess`.
 - **Foundry 14**: `ApplicationV2`, `DialogV2`, `FilePicker.browse`, `JournalEntry`/`JournalEntryPage`, `ChatMessage`
   flags and `renderChatMessageHTML`, `getSceneControlButtons`, `canvas.grid.getOffset`, `canvasCoordinatesFromClient`.
@@ -58,7 +60,7 @@ events, Chronicle ids; GM notes and requests in the `gm` half). Chronicle journa
 | `.github/workflows/release.yml` | Push to `main` → if the version is new, a full release `v<version>` with the zip and `module.json`; Foundry updates through the permanent `main/module.json` manifest |
 
 ## Known limits
-- One settlement in v1; Leaders not counted in Security; no hidden buildings, storage caps, trade or automatic access.
+- One settlement in v1; no hidden buildings, storage caps, trade or automatic access.
 - A GM must be online for any change.
 - Not yet run inside Foundry.
 

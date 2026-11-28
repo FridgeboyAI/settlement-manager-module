@@ -1,4 +1,4 @@
-# Settlement Manager — v0.1.3
+# Settlement Manager — v0.1.4
 
 The **Settlement** module for the group's weekly settlement game on Foundry VTT 14 with Pathfinder 2e. It builds on
 **settlement-core**, which owns all the data (tiles, the settlement, resources, building slots and the week clock).
@@ -27,7 +27,8 @@ Design: `M:\RoboFoundry\PF2e\Empire Management\shared\proposals\settlement-manag
   levels and work profile, and the build lists. It's off by default so it never takes the Tile Viewer's click.
 - **Stats.** Population and base morale are set by the GM. Housing, building morale and Security are calculated
   from finished, undamaged buildings, so removing one leaves no stale bonus. Security is settlement-core's tile
-  Security of the home hex (which already includes the settlement's buildings). Leaders aren't counted yet.
+  Security of the home hex (which already includes the settlement's buildings), plus half the level of each Leader
+  whose Team is at the home hex, when settlement-teams is active (read through its API). Leaders elsewhere don't count.
 - **Building.** Unavailable buildings are greyed out with the reason (core's placement rules, plus access such as
   Lumber or Stone, which this module checks). Players send requests the GM approves (a setting can turn approval off).
 - **The week**, driven by the GM with *Advance*:
@@ -108,12 +109,13 @@ one GM and one player client (the player owns a character). Save at least two re
 7. **Week End.** Advance to Week End: a page *Week N* appears in the Chronicle with the week's founding, upkeep,
    construction and Work; the player can open it from the History tab.
 8. **No GM.** Log the GM out: the player can read every tab; buttons are disabled with "A GM needs to be online".
-9. **Access.** A building that needs Lumber is greyed out with "Needs access to Lumber" until the GM ticks Lumber.
-10. **Install and update (after the first release).** Install from the permanent `main/module.json` manifest URL;
+9. **Leaders** (with settlement-teams 0.3.0+). Put a Team with a Leader on the settlement's home hex: Security goes up
+   by half the Leader's level and the breakdown names them. Move the Team away: it goes back down.
+10. **Access.** A building that needs Lumber is greyed out with "Needs access to Lumber" until the GM ticks Lumber.
+11. **Install and update (after the first release).** Install from the permanent `main/module.json` manifest URL;
     after a newer version is released, Foundry's *Check for updates* finds it.
 
 ## Known limits
 - One settlement (the group hasn't settled multiple settlements; the id lives in a setting so this can change).
-- Leaders don't add Security yet (waiting for settlement-teams on core).
 - No hidden buildings; no storage caps or trade; no automatic access from buildings.
 - Needs a GM online for every change (settlement-core's rule).

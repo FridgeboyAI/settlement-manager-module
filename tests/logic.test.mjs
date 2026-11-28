@@ -11,6 +11,8 @@ import { computeUpkeep, editUpkeep, upkeepText } from "../scripts/logic/upkeep.m
 import { workTargets, workYield, resourceOf, buildingProfile } from "../scripts/logic/work.mjs";
 import { weekPageHTML, recapText, pageName } from "../scripts/logic/chronicle.mjs";
 import { createActions, moduleData } from "../scripts/logic/data.mjs";
+import { leadersAtHex, halfLevels } from "../scripts/logic/leaders.mjs";
+import { LEADER_NOTES } from "../scripts/logic/stats.mjs";
 
 const reg = () => Core.createRegistry().defineAll(LIFTLAND);
 const gmCtx = r => ({ reg: r, isGM: true, userId: "gm1" });
@@ -129,7 +131,7 @@ test("stats: housing, morale and Security from core, with no double counting", (
   assert.equal(st.securityLines.reduce((n, l) => n + l.value, 0), 25);
   assert.equal(st.secure, true);
   assert.deepEqual(st.warnings, []);
-  assert.match(st.leaderNote, /not counted/);
+  assert.equal(st.leaderNote, LEADER_NOTES.unavailable, "without settlement-teams");
 });
 
 test("stats: removing a building leaves no stale bonus, and warnings appear", () => {
@@ -145,6 +147,35 @@ test("stats: removing a building leaves no stale bonus, and warnings appear", ()
 test("stats: morale is capped to -10..10", () => {
   const st = computeStats({ settlement: { morale: 10, population: 0, home: null }, settlementBuilt: [{ effects: { morale: 3 } }] });
   assert.equal(st.morale, 10);
+});
+
+test("Leaders: only a Team's Leader whose Team is at the home hex counts", () => {
+  const home = { sceneId: "sc", key: "3,4" };
+  const members = {
+    t1: [{ id: "L1", name: "Ama", leader: true, level: 5 }, { id: "m1", name: "Bo", leader: false, level: 9 }],
+    t2: [{ id: "L2", name: "Cy", alias: "The Captain", leader: true, level: 4 }],
+    t3: [{ id: "L3", name: "Di", leader: true, level: 8 }],
+    t4: [{ id: "m4", name: "Ed", leader: false, level: 6 }]
+  };
+  const teams = [
+    { id: "t1", name: "Builders", leaderId: "L1", location: { sceneId: "sc", hexKey: "3,4" } },
+    { id: "t2", name: "Scouts", leaderId: "L2", location: { sceneId: "sc", hexKey: "3,4" } },
+    { id: "t3", name: "Away", leaderId: "L3", location: { sceneId: "sc", hexKey: "9,9" } },
+    { id: "t4", name: "No leader", leaderId: "", location: { sceneId: "sc", hexKey: "3,4" } }
+  ];
+  const at = leadersAtHex(teams, id => members[id], home);
+  assert.deepEqual(at.map(l => [l.name, l.level]), [["Ama", 5], ["The Captain", 4]]);
+  assert.deepEqual(leadersAtHex(teams, id => members[id], null), []);
+  assert.equal(halfLevels([5, 4]), 4);
+  assert.equal(halfLevels([5, 4]), Core.leaderSecurity([5, 4]), "same rule as core");
+
+  const st = computeStats({ settlement: { population: 10, home, morale: 0 }, tileSecurity: 8, leaders: at, leaderSecurity: Core.leaderSecurity, isSecure: Core.isSecure });
+  assert.equal(st.security, 12, "tile 8 + Leaders 2 + 2");
+  assert.equal(st.secure, true);
+  assert.equal(st.leaderNote, "");
+  assert.ok(st.securityLines.some(l => /Ama \(Leader, level 5\)/.test(l.label) && l.value === 2));
+  const none = computeStats({ settlement: { population: 10, home }, tileSecurity: 8, leaders: [] });
+  assert.equal(none.security, 8); assert.equal(none.leaderNote, LEADER_NOTES.none);
 });
 
 /* ---------------------------------------------------------------- construction */

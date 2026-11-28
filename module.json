@@ -2,7 +2,7 @@
   "id": "settlement-manager",
   "title": "Settlement Manager",
   "description": "The Settlement module for Settlement Core: found the settlement, build on it and on the map with weekly PF2e checks, track the shared resource pool and upkeep, and keep a weekly Chronicle.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "authors": [
     {
       "name": "FridgeboyAI"
@@ -28,6 +28,13 @@
           "minimum": "0.3.2"
         }
       }
+    ],
+    "recommends": [
+      {
+        "id": "settlement-teams",
+        "type": "module",
+        "reason": "Leaders whose Team is at the settlement's home hex add Security."
+      }
     ]
   },
   "esmodules": [
@@ -46,5 +53,5 @@
   "license": "MIT",
   "url": "https://github.com/FridgeboyAI/settlement-manager-module",
   "manifest": "https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/main/module.json",
-  "download": "https://github.com/FridgeboyAI/settlement-manager-module/releases/download/v0.1.3/settlement-manager-v0.1.3.zip"
+  "download": "https://github.com/FridgeboyAI/settlement-manager-module/releases/download/v0.1.4/settlement-manager-v0.1.4.zip"
 }
