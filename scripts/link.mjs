@@ -4,6 +4,7 @@
 import { ID, CORE_ID } from "./logic/const.mjs";
 import { checkCoreApi, missingFields, SETTLEMENT_FIELDS, SLOT_FIELDS } from "./logic/check.mjs";
 import { readModuleData } from "./logic/data.mjs";
+import { leadersAtHex } from "./logic/leaders.mjs";
 
 let api = null;
 let check = { ok: false, disabled: [], missing: [], versionOk: false, version: "" };
@@ -93,4 +94,21 @@ export function hostInfo(host) {
   if (host.kind === "tile") return { label: t.name || t.key, slots: t.slots, target: t, tile: t };
   const d = t.discoverables.find(x => x.id === host.id);
   return d ? { label: `${d.name || d.type} on ${t.name || t.key}`, slots: d.slots, target: d, tile: t } : null;
+}
+
+/* ---------------------------------------------------------------- settlement-teams (optional) */
+export const TEAMS_ID = "settlement-teams";
+
+/** settlement-teams' API when it is active and has the calls we read; otherwise null. */
+export function teams() {
+  const mod = game.modules.get(TEAMS_ID);
+  const t = mod?.active ? mod.api : null;
+  return t && typeof t.getTeams === "function" && typeof t.getMembers === "function" ? t : null;
+}
+
+/** Leaders stationed at the settlement's home hex, or null when settlement-teams isn't available (D19). */
+export function stationedLeaders(settlement) {
+  const t = teams(); if (!t) return null;
+  try { return leadersAtHex(t.getTeams(), id => t.getMembers(id), settlement?.home); }
+  catch (e) { console.warn(`${ID} | could not read Leaders from settlement-teams`, e); return null; }
 }

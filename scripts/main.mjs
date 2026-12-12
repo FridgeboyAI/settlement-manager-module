@@ -58,6 +58,7 @@ Hooks.on("settlementCore.phase", info => { Flows.onPhase(info); });
 Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 Hooks.on("canvasReady", bindCanvas);
 Hooks.on("userConnected", refreshViews);
+Hooks.on("settlementTeams.changed", refreshViews);
 for (const h of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage"]) Hooks.on(h, () => SettlementsApp.refresh());
 
 Hooks.on("getSceneControlButtons", controls => {

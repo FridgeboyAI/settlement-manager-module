@@ -175,6 +175,24 @@ test("a week of play as the host GM", async () => {
   assert.deepEqual(data().pub.attempts, {});
   assert.ok(!notes.some(([t]) => t === "error"), `no errors: ${JSON.stringify(notes.filter(([t]) => t === "error"))}`);
 
+  // Leaders from settlement-teams: only a Team at the home hex counts
+  mods["settlement-teams"] = { active: true, api: {
+    getTeams: () => [{ id: "t1", name: "Builders", leaderId: "L1", location: { sceneId: "S", hexKey: "1,1" } },
+                     { id: "t2", name: "Away", leaderId: "L2", location: { sceneId: "S", hexKey: "2,2" } }],
+    getMembers: id => id === "t1" ? [{ id: "L1", name: "Ama", leader: true, level: 6 }] : [{ id: "L2", name: "Cy", leader: true, level: 10 }]
+  } };
+  const { SettlementsApp: AppForStats } = await import("../scripts/ui/app.mjs");
+  const statsApp = new AppForStats(); statsApp.tab = "overview";
+  const overview = await statsApp._renderHTML();
+  assert.match(overview, /Ama \(Leader, level 6\) 3/, "Leader at the home hex is in the Security breakdown");
+  assert.doesNotMatch(overview, /Cy \(Leader/, "a Leader elsewhere doesn't count");
+
+  // no action name that ApplicationV2 handles itself (it reserves "tab" and needs data-group with it)
+  const { HexPanel: HexForActions } = await import("../scripts/ui/hex.mjs");
+  for (const cls of [AppForStats, HexForActions]) {
+    for (const reserved of ["tab", "close", "toggleControls"]) assert.ok(!(reserved in cls.DEFAULT_OPTIONS.actions), `${cls.name} uses the reserved action "${reserved}"`);
+  }
+
   // every window view renders, for the GM and for a player
   const { SettlementsApp } = await import("../scripts/ui/app.mjs");
   const { HexPanel } = await import("../scripts/ui/hex.mjs");

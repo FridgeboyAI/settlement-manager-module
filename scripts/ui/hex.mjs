@@ -17,7 +17,7 @@ export class HexPanel extends ApplicationV2 {
     position: { width: 460, height: 600, left: 700, top: 80 },
     actions: {
       build: HexPanel.#onBuild, progress: HexPanel.#onProgress, finish: HexPanel.#onFinish, cancel: HexPanel.#onCancel,
-      remove: HexPanel.#onRemove, damage: HexPanel.#onDamage, found: HexPanel.#onFound, work: HexPanel.#onWork, toggle: HexPanel.#onToggle
+      remove: HexPanel.#onRemove, damage: HexPanel.#onDamage, found: HexPanel.#onFound, work: HexPanel.#onWork, toggleBuildList: HexPanel.#onToggle
     }
   };
   static show(sceneId, key) {
@@ -43,7 +43,7 @@ export class HexPanel extends ApplicationV2 {
       const list = this.open.has(id) && enabled("buildings") ? buildListHTML(Flows.buildList(host), hostAttrs(host), canAct()) : "";
       return `<section class="sm-host"><h3>${title}</h3>${extra}
         ${slots.length ? `<ul class="sm-slots">${slots.map(sl => slotRow(sl, hostAttrs(host), isGM && canAct())).join("")}</ul>` : `<p class="sm-sub">No buildings.</p>`}
-        <a data-action="toggle" data-key="${h(id)}">${this.open.has(id) ? "Hide the build list" : "Build here…"}</a>${list}</section>`;
+        <a data-action="toggleBuildList" data-key="${h(id)}">${this.open.has(id) ? "Hide the build list" : "Build here…"}</a>${list}</section>`;
     };
     const tileHost = { kind: "tile", sceneId: this.sceneId, key: this.key };
     const resources = (tile.discoverables || []).filter(d => d.found).map(d => {

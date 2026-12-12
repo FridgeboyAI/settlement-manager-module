@@ -2,7 +2,7 @@
 import { computeStats, breakdown } from "../logic/stats.mjs";
 import { pendingBuilds } from "../logic/construction.mjs";
 import { upkeepText } from "../logic/upkeep.mjs";
-import { core, data, mainSettlement, building, resourceLabel, allHosts, hostInfo, enabled, run } from "../link.mjs";
+import { core, data, mainSettlement, building, resourceLabel, allHosts, hostInfo, enabled, run, stationedLeaders } from "../link.mjs";
 import * as Flows from "../flows.mjs";
 import { reloadBuildings } from "../buildings.mjs";
 import { h, PHASE_LABELS, slotRow, buildListHTML, hostAttrs, readHost, canAct, noGMNote, clock } from "./view.mjs";
@@ -18,7 +18,7 @@ export class SettlementsApp extends ApplicationV2 {
     window: { title: "Settlements", icon: "fa-solid fa-chess-rook", resizable: true },
     position: { width: 560, height: 680, left: 120, top: 80 },
     actions: {
-      tab: SettlementsApp.#onTab, advance: SettlementsApp.#onAdvance, setClock: SettlementsApp.#onSetClock,
+      showTab: SettlementsApp.#onTab, advance: SettlementsApp.#onAdvance, setClock: SettlementsApp.#onSetClock,
       build: SettlementsApp.#onBuild, progress: SettlementsApp.#onProgress, finish: SettlementsApp.#onFinish,
       cancel: SettlementsApp.#onCancel, remove: SettlementsApp.#onRemove, damage: SettlementsApp.#onDamage,
       adjust: SettlementsApp.#onAdjust, work: SettlementsApp.#onWork, reload: SettlementsApp.#onReload,
@@ -50,7 +50,7 @@ export class SettlementsApp extends ApplicationV2 {
         ? "Switch on <strong>Hex buildings</strong> in the token controls, click a revealed hex and choose <em>Found settlement here</em>."
         : "The GM hasn't founded the settlement yet."}</p></div>${isGM ? this.#footer() : ""}`;
     }
-    const nav = `<nav class="sm-tabs">${tabs.map(t => `<a data-action="tab" data-tab="${t}" class="${this.tab === t ? "active" : ""}">${t[0].toUpperCase() + t.slice(1)}</a>`).join("")}</nav>`;
+    const nav = `<nav class="sm-tabs">${tabs.map(t => `<a data-action="showTab" data-tab="${t}" class="${this.tab === t ? "active" : ""}">${t[0].toUpperCase() + t.slice(1)}</a>`).join("")}</nav>`;
     const body = { overview: () => this.#overview(s), buildings: () => this.#buildings(s), resources: () => this.#resources(s), history: () => this.#history(s) }[this.tab]();
     return `<header class="sm-head"><h2>${h(s.name)}</h2>${isGM ? `<a data-action="rename" data-tooltip="Rename"><i class="fa-solid fa-pen"></i></a><a data-action="deleteSettlement" data-tooltip="Delete the settlement"><i class="fa-solid fa-trash"></i></a>` : ""}</header>
       ${phaseBar}${noGMNote()}${nav}<section class="sm-body">${body}</section>${isGM ? this.#footer() : ""}`;
@@ -73,7 +73,8 @@ export class SettlementsApp extends ApplicationV2 {
     let homeBuilt = [];
     try { homeBuilt = home && api.getTile(home.sceneId, home.key) ? api.builtOn(home) : []; } catch (e) { homeBuilt = []; }
     const tileSecurity = home ? api.tileSecurity(home.sceneId, home.key) : 0;
-    return computeStats({ settlement: s, settlementBuilt, homeBuilt, tileSecurity, isSecure: api.isSecure });
+    const leaderSecurity = typeof api.leaderSecurity === "function" ? api.leaderSecurity : undefined;
+    return computeStats({ settlement: s, settlementBuilt, homeBuilt, tileSecurity, isSecure: api.isSecure, leaders: stationedLeaders(s), leaderSecurity });
   }
 
   #overview(s) {
