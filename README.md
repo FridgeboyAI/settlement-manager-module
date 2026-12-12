@@ -11,16 +11,6 @@ map with PF2e skill checks, the shared resource pool, upkeep, recording Work, an
 
 Design: `M:\RoboFoundry\PF2e\Empire Management\shared\proposals\settlement-manager.md`.
 
-## Install a test build (the `test` branch)
-This branch carries a ready-made `settlement-manager.zip`. Either:
-- In Foundry's *Install Module* screen, paste the manifest URL
-  `https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/test/module.json`, or
-- download `settlement-manager.zip` from this branch and unzip it into `Data/modules/settlement-manager/`
-  (so that `module.json` sits directly in that folder), then restart Foundry.
-
-settlement-core 0.3.2 must be installed too (Foundry offers to install it from its manifest) with *Load the Liftland
-content set* on. Test builds keep this manifest, so *Check for updates* picks up a newer test build.
-
 ## Install
 - Manifest URL (permanent; updates come through it): `https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/main/module.json`
 - It requires **settlement-core** (0.3.2 or later); Foundry offers to install it. Turn on settlement-core's

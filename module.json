@@ -52,6 +52,6 @@
   ],
   "license": "MIT",
   "url": "https://github.com/FridgeboyAI/settlement-manager-module",
-  "manifest": "https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/test/module.json",
-  "download": "https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/test/settlement-manager.zip"
+  "manifest": "https://raw.githubusercontent.com/FridgeboyAI/settlement-manager-module/main/module.json",
+  "download": "https://github.com/FridgeboyAI/settlement-manager-module/releases/download/v0.1.4/settlement-manager-v0.1.4.zip"
 }
