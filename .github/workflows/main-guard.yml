@@ -1,0 +1,41 @@
+# Guards main, the stable update channel: a pull request into main fails this check when it comes from the `test`
+# branch or would bring test-only files with it (the test manifest in module.json, or settlement-manager.zip).
+# Release pull requests come from rc/settlement-manager. Branch protection makes this check required on main.
+name: Main guard
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Refuse the test branch and test-only files
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          fail=0
+          if [ "$HEAD_REF" = "test" ]; then
+            echo "::error::The test branch must not be merged into main. Merge the pull request from rc/settlement-manager instead."
+            fail=1
+          fi
+          if [ -e settlement-manager.zip ]; then
+            echo "::error::settlement-manager.zip belongs on the test branch only. Releases build their own zip."
+            fail=1
+          fi
+          python3 - <<'PY' || fail=1
+          import json, os, sys
+          m = json.load(open("module.json", encoding="utf-8"))
+          want = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/module.json"
+          if m.get("manifest") != want:
+              print(f"::error::module.json manifest must be {want} on main, got {m.get('manifest')}")
+              sys.exit(1)
+          PY
+          exit $fail
