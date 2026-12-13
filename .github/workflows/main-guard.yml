@@ -1,6 +1,6 @@
-# Guards main, the stable update channel: a pull request into main fails this check when it comes from the `test`
-# branch or would bring test-only files with it (the test manifest in module.json, or settlement-manager.zip).
-# Release pull requests come from rc/settlement-manager. Branch protection makes this check required on main.
+# Guards main, the stable update channel: only a release branch (rc/...) may be merged into main, and never with
+# test-only files (the test manifest in module.json, or settlement-manager.zip). Release pull requests come from
+# rc/settlement-manager. Branch protection makes this check required on main.
 name: Main guard
 
 on:
@@ -16,16 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Refuse the test branch and test-only files
+      - name: Allow only release branches, without test-only files
         env:
           HEAD_REF: ${{ github.head_ref }}
         shell: bash
         run: |
           fail=0
-          if [ "$HEAD_REF" = "test" ]; then
-            echo "::error::The test branch must not be merged into main. Merge the pull request from rc/settlement-manager instead."
-            fail=1
-          fi
+          case "$HEAD_REF" in
+            rc/*) ;;
+            *)
+              echo "::error::Only a release branch (rc/...) may be merged into main, not '$HEAD_REF'. Merge the pull request from rc/settlement-manager instead."
+              fail=1 ;;
+          esac
           if [ -e settlement-manager.zip ]; then
             echo "::error::settlement-manager.zip belongs on the test branch only. Releases build their own zip."
             fail=1
